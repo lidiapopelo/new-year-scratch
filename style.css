@@ -1,0 +1,134 @@
+* { box-sizing: border-box; }
+
+:root { --page: #10203f; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background-color: var(--page);
+  background-image: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .14), transparent 65%);
+  color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transition: background-color .8s;
+}
+
+main { width: 100%; max-width: 380px; }
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.card {
+  position: relative;
+  height: 460px;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .4);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.art { flex: 0 0 165px; }
+.art svg { display: block; width: 100%; height: 100%; }
+
+.message {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 22px 20px;
+  text-align: center;
+}
+
+.message h2 {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.message p {
+  margin: 0;
+  font-size: 1.14rem;
+  line-height: 1.42;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+#foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: opacity .6s;
+}
+#foil:active { cursor: grabbing; }
+.revealed #foil { opacity: 0; pointer-events: none; }
+.fresh #foil { transition: none; }
+.revealed .art { animation: pop .6s ease-out; }
+
+@keyframes pop {
+  from { transform: scale(.94); }
+  60% { transform: scale(1.04); }
+  to { transform: none; }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, .65);
+  border-radius: 22px;
+  background: rgba(0, 0, 0, .25);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+button.primary { background: #fff; color: #16213a; font-weight: 600; }
+button:focus-visible { outline: 3px solid #ffd15c; outline-offset: 3px; }
+button[hidden] { display: none; }
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

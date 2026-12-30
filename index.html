@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Потри и получи поздравление с 2027 годом</title>
+  <meta name="description" content="Новогодняя скретч-карта: сотри фольгу и узнай, что тебе пожелает 2027 год.">
+  <meta name="theme-color" content="#10203f">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Тебе новогодняя скретч-карта">
+  <meta property="og:description" content="Сотри фольгу и узнай, что тебе пожелает 2027 год.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 27 27H5z' fill='%231f9d63'/%3E%3Ccircle cx='16' cy='4' r='4' fill='%23ffd15c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Твоя новогодняя карточка</h1>
+
+    <div class="card" id="card">
+      <article class="face" id="face" aria-hidden="true">
+        <div class="art" id="art"></div>
+        <div class="message">
+          <h2>С Новым 2027 годом!</h2>
+          <p id="greeting"></p>
+        </div>
+      </article>
+      <canvas id="foil" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="open">Открыть без стирания</button>
+      <button type="button" id="again" class="primary">Ещё одну</button>
+    </div>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+    <noscript>Чтобы потереть карточку, включи JavaScript.</noscript>
+  </main>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="greetings.js"></script>
+  <script src="themes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
