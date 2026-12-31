@@ -11,7 +11,9 @@
   const OPEN_AT = 0.5;
 
   let revealed = false, last = null;
-  let pointer = null, areaFrame = 0, visiblePixels = 0;
+  // Последняя точка каждого касания в координатах карточки не зависит от resize.
+  const pointers = new Map();
+  let areaFrame = 0, visiblePixels = 0;
   let frame = 0;
 
   const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -57,7 +59,7 @@
 
   function reset() {
     revealed = false;
-    pointer = null;
+    pointers.clear();
     stopConfetti();
     card.classList.add("fresh");
     card.classList.remove("revealed");
@@ -76,7 +78,7 @@
     if (revealed) return;
     cancelAnimationFrame(areaFrame);
     revealed = true;
-    pointer = null;
+    pointers.clear();
     const hadFocus = document.activeElement === $("open");
     card.classList.add("revealed");
     face.removeAttribute("aria-hidden");
@@ -109,20 +111,21 @@
   }
 
   foil.addEventListener("pointerdown", event => {
-    if (revealed || pointer || event.button > 0) return;
+    if (revealed || event.button > 0) return;
     event.preventDefault();
     const p = at(event);
-    pointer = { id: event.pointerId, ...p };
+    pointers.set(event.pointerId, p);
     try { foil.setPointerCapture(event.pointerId); } catch { /* указатель уже отпущен */ }
     scratch(p, p);
   });
   foil.addEventListener("pointermove", event => {
-    if (!pointer || pointer.id !== event.pointerId) return;
-    const p = at(event), from = pointer;
-    pointer = { id: event.pointerId, ...p };
+    const from = pointers.get(event.pointerId);
+    if (!from) return;
+    const p = at(event);
+    pointers.set(event.pointerId, p);
     scratch(from, p);
   });
-  const release = event => { if (pointer && pointer.id === event.pointerId) pointer = null; };
+  const release = event => pointers.delete(event.pointerId);
   foil.addEventListener("pointerup", release);
   foil.addEventListener("pointercancel", release);
   foil.addEventListener("lostpointercapture", release);
@@ -176,7 +179,7 @@
     reset();
     if (hadFocus) $("open").focus({ preventScroll: true });
   });
-  addEventListener("resize", () => { pointer = null; });
+  addEventListener("blur", () => pointers.clear());
 
   reset();
 })();
