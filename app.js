@@ -1,38 +1,41 @@
 (() => {
   const $ = id => document.getElementById(id);
   const card = $("card"), face = $("face"), foil = $("foil"), confetti = $("confetti");
-  const mask = document.createElement("canvas");
-  const ctx = mask.getContext("2d");
+  const trace = document.createElement("canvas");
+  foil.append(trace);
+  const ctx = trace.getContext("2d", { willReadFrequently: true });
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   const BRUSH = 26;        // радиус стирания, px
-  const OPEN_AT = 0.55;    // доля стёртой площади для автораскрытия
-  const COLS = 20, ROWS = 26;
+  const OPEN_AT = 0.5;
 
-  let picked = false, revealed = false, last = null;
-  let pointer = null, cells = new Set(), width = 0, height = 0;
+  let revealed = false, last = null;
+  let pointer = null, areaFrame = 0, visiblePixels = 0;
   let frame = 0;
 
   const pick = list => list[Math.floor(Math.random() * list.length)];
 
-  // Стирается маска, а SVG и надписи остаются резкими при любом масштабе.
-  let maskFrame = 0;
+  // Непрозрачный след закрывает рисунок. CSS-маски не перезагружаются при касании.
   function drawFoil() {
-    cancelAnimationFrame(maskFrame);
-    maskFrame = 0;
-    width = card.clientWidth;
-    height = card.clientHeight;
-    mask.width = 240;
-    mask.height = 300;
-    ctx.setTransform(mask.width / width, 0, 0, mask.height / height, 0, 0);
-    ctx.fillRect(0, 0, width, height);
-    foil.style.maskImage = foil.style.webkitMaskImage = "none";
+    cancelAnimationFrame(areaFrame);
+    areaFrame = 0;
+    trace.width = 400;
+    trace.height = 500;
+    const radius = trace.width * .06;
+    visiblePixels = trace.width * trace.height - (4 - Math.PI) * radius ** 2;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, trace.width, trace.height, radius);
+    ctx.clip();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = getComputedStyle(trace).color;
   }
 
-  function paintMask() {
-    maskFrame = 0;
-    const image = 'url("' + mask.toDataURL() + '")';
-    foil.style.maskImage = foil.style.webkitMaskImage = image;
+  function checkArea() {
+    areaFrame = 0;
+    const pixels = ctx.getImageData(0, 0, trace.width, trace.height).data;
+    let alpha = 0;
+    for (let i = 3; i < pixels.length; i += 4) alpha += pixels[i];
+    if (alpha >= 255 * visiblePixels * OPEN_AT) reveal();
   }
 
   function chooseCover() {
@@ -43,22 +46,13 @@
     card.style.setProperty("--bg", bg);
     card.style.setProperty("--ink", ink);
     const svg = '<svg viewBox="0 0 340 165" aria-hidden="true">' + art + '</svg>';
-    $("cover-art").innerHTML = $("art").innerHTML = svg;
-  }
-
-  function choose() {
-    if (picked) return;
-    picked = true;
-    let text;
-    do text = pick(GREETINGS); while (text === last.text);
-    last.text = text;
-    $("greeting").textContent = text;
+    $("cover-art").innerHTML = svg;
   }
 
   function reset() {
-    picked = revealed = false;
+    revealed = false;
     pointer = null;
-    cells.clear();
+    $("art").replaceChildren();
     stopConfetti();
     card.classList.add("fresh");
     card.classList.remove("revealed");
@@ -76,7 +70,12 @@
 
   function reveal() {
     if (revealed) return;
-    choose();
+    cancelAnimationFrame(areaFrame);
+    let text;
+    do text = pick(GREETINGS); while (text === last.text);
+    last.text = text;
+    $("art").innerHTML = $("cover-art").innerHTML;
+    $("greeting").textContent = text;
     revealed = true;
     pointer = null;
     const hadFocus = document.activeElement === $("open");
@@ -92,40 +91,22 @@
 
   function at(event) {
     const r = foil.getBoundingClientRect();
-    return { x: event.clientX - r.left, y: event.clientY - r.top };
-  }
-
-  function mark({ x, y }) {
-    const w = width / COLS, h = height / ROWS;
-    for (let c = Math.max(0, Math.floor((x - BRUSH) / w)); c < COLS && c * w < x + BRUSH; c++) {
-      for (let r = Math.max(0, Math.floor((y - BRUSH) / h)); r < ROWS && r * h < y + BRUSH; r++) {
-        if (Math.hypot((c + .5) * w - x, (r + .5) * h - y) <= BRUSH) cells.add(r * COLS + c);
-      }
-    }
+    const scale = trace.width / r.width;
+    return { x: (event.clientX - r.left) * scale, y: (event.clientY - r.top) * scale, scale };
   }
 
   function scratch(from, to) {
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.lineWidth = BRUSH * 2;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "#000";
+    ctx.lineWidth = BRUSH * 2 * to.scale;
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(to.x + .01, to.y);
     ctx.stroke();
-    if (!maskFrame) maskFrame = requestAnimationFrame(paintMask);
-
-    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 10));
-    for (let i = 0; i <= steps; i++) {
-      mark({ x: from.x + (to.x - from.x) * i / steps, y: from.y + (to.y - from.y) * i / steps });
-    }
-    if (cells.size / (COLS * ROWS) >= OPEN_AT) reveal();
+    if (!areaFrame) areaFrame = requestAnimationFrame(checkArea);
   }
 
   foil.addEventListener("pointerdown", event => {
     if (revealed || pointer || event.button > 0) return;
     event.preventDefault();
-    choose();
     const p = at(event);
     pointer = { id: event.pointerId, ...p };
     try { foil.setPointerCapture(event.pointerId); } catch { /* указатель уже отпущен */ }
@@ -140,6 +121,7 @@
   const release = event => { if (pointer && pointer.id === event.pointerId) pointer = null; };
   foil.addEventListener("pointerup", release);
   foil.addEventListener("pointercancel", release);
+  foil.addEventListener("lostpointercapture", release);
 
   function stopConfetti() {
     cancelAnimationFrame(frame);
@@ -186,14 +168,7 @@
     reset();
     if (hadFocus) $("open").focus({ preventScroll: true });
   });
-  addEventListener("resize", () => {
-    // При изменении ширины фольга рисуется заново, выбранная карточка остаётся
-    if (!revealed && (card.clientWidth !== width || card.clientHeight !== height)) {
-      pointer = null;
-      cells.clear();
-      drawFoil();
-    }
-  });
+  addEventListener("resize", () => { pointer = null; });
 
   reset();
 })();
