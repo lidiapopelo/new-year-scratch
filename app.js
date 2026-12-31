@@ -1,7 +1,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const card = $("card"), face = $("face"), foil = $("foil"), confetti = $("confetti");
-  const ctx = foil.getContext("2d");
+  const mask = document.createElement("canvas");
+  const ctx = mask.getContext("2d");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   const BRUSH = 26;        // радиус стирания, px
@@ -14,54 +15,43 @@
 
   const pick = list => list[Math.floor(Math.random() * list.length)];
 
+  // Стирается маска, а SVG и надписи остаются резкими при любом масштабе.
+  let maskFrame = 0;
   function drawFoil() {
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    cancelAnimationFrame(maskFrame);
+    maskFrame = 0;
     width = card.clientWidth;
     height = card.clientHeight;
-    foil.width = Math.round(width * scale);
-    foil.height = Math.round(height * scale);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.globalCompositeOperation = "source-over";
-
-    const metal = ctx.createLinearGradient(0, 0, width, height);
-    [[0, "#aeb8c6"], [.25, "#e9eef4"], [.5, "#b3bdca"], [.75, "#f1f4f8"], [1, "#a3aebd"]].forEach(([at, c]) => metal.addColorStop(at, c));
-    ctx.fillStyle = metal;
+    mask.width = 240;
+    mask.height = 300;
+    ctx.setTransform(mask.width / width, 0, 0, mask.height / height, 0, 0);
     ctx.fillRect(0, 0, width, height);
+    foil.style.maskImage = foil.style.webkitMaskImage = "none";
+  }
 
-    ctx.fillStyle = "rgba(70, 86, 110, .2)";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = "24px system-ui, sans-serif";
-    for (let y = 26, row = 0; y < height; y += 46, row++) {
-      for (let x = row % 2 ? 48 : 22; x < width; x += 52) ctx.fillText("\u2744\uFE0E", x, y);
-    }
+  function paintMask() {
+    maskFrame = 0;
+    const image = 'url("' + mask.toDataURL() + '")';
+    foil.style.maskImage = foil.style.webkitMaskImage = image;
+  }
 
-    ctx.fillStyle = "#26354d";
-    ctx.beginPath();
-    ctx.ellipse(width / 2, height / 2, 118, 50, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "700 26px system-ui, sans-serif";
-    ctx.fillText("Потри меня", width / 2, height / 2 - 8);
-    ctx.font = "15px system-ui, sans-serif";
-    ctx.fillText("пальцем или мышью", width / 2, height / 2 + 19);
+  function chooseCover() {
+    let theme;
+    do theme = pick(designs); while (last && theme === last.theme);
+    last = { theme, text: last?.text };
+    const [, bg, ink, art] = theme;
+    card.style.setProperty("--bg", bg);
+    card.style.setProperty("--ink", ink);
+    const svg = '<svg viewBox="0 0 340 165" aria-hidden="true">' + art + '</svg>';
+    $("cover-art").innerHTML = $("art").innerHTML = svg;
   }
 
   function choose() {
     if (picked) return;
     picked = true;
-    // Повтор подряд выглядел бы как поломка, поэтому прошлую пару пропускаем
-    let text, theme;
-    do text = pick(GREETINGS); while (last && text === last.text);
-    do theme = pick(THEMES); while (last && theme === last.theme);
-    last = { text, theme };
-
-    const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><g opacity=".09">${PATTERNS[theme.pattern](theme.ink)}</g></svg>`;
-    face.style.background = `url("data:image/svg+xml,${encodeURIComponent(tile)}"), linear-gradient(160deg, ${theme.bg.join(", ")})`;
-    face.style.color = theme.ink;
-    face.style.fontFamily = FONTS[theme.font];
-    face.querySelector("h2").style.color = theme.accent;
-    $("art").innerHTML = `<svg viewBox="0 0 340 165" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${theme.art}</svg>`;
+    let text;
+    do text = pick(GREETINGS); while (text === last.text);
+    last.text = text;
     $("greeting").textContent = text;
   }
 
@@ -76,7 +66,9 @@
     $("live").textContent = "";
     $("open").hidden = false;
     $("again").hidden = true;
-    document.documentElement.style.removeProperty("--page");
+    $("hint").hidden = false;
+    $("greeting").textContent = "";
+    chooseCover();
     drawFoil();
     void foil.offsetWidth;
     card.classList.remove("fresh");
@@ -94,7 +86,7 @@
     $("again").hidden = false;
     if (hadFocus) $("again").focus();
     $("open").hidden = true;
-    document.documentElement.style.setProperty("--page", last.theme.page);
+    $("hint").hidden = true;
     if (!calm.matches) startConfetti();
   }
 
@@ -121,6 +113,7 @@
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(to.x + .01, to.y);
     ctx.stroke();
+    if (!maskFrame) maskFrame = requestAnimationFrame(paintMask);
 
     const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 10));
     for (let i = 0; i <= steps; i++) {
@@ -195,7 +188,7 @@
   });
   addEventListener("resize", () => {
     // При изменении ширины фольга рисуется заново, выбранная карточка остаётся
-    if (!revealed && card.clientWidth !== width) {
+    if (!revealed && (card.clientWidth !== width || card.clientHeight !== height)) {
       pointer = null;
       cells.clear();
       drawFoil();

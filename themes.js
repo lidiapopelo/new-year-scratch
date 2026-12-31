@@ -19,82 +19,309 @@ const burst = (x, y, r, c) => Array.from({ length: 12 }, (_, i) => {
   const a = i * Math.PI / 6, p = k => `${(x + Math.cos(a) * r * k).toFixed(1)} ${(y + Math.sin(a) * r * k).toFixed(1)}`;
   return line(`M${p(.35)}L${p(1)}`, c, 2.5);
 }).join("");
-const mandarin = (x, y, r) => dot(x, y, r, "#f58a1f") + dot(x - r * .3, y - r * .35, r * .18, "#ffc27a") +
-  shape(`M${x} ${y - r}q${r * .2}-${r * .6} ${r * .9}-${r * .5}-${r * .2} ${r * .6}-${r * .9} ${r * .5}z`, "#2f8f4e");
-const lights = (y, colors) => line(`M0 ${y}Q85 ${y + 44} 170 ${y + 8}T340 ${y}`, "#8fb09c", 2.5) +
-  [[20, 9], [60, 19], [102, 21], [144, 14], [190, 3], [232, -8], [275, -11], [316, -6]].map(([x, d], i) =>
-    `<ellipse cx="${x}" cy="${y + d + 9}" rx="6" ry="9" fill="${colors[i % colors.length]}"/>`).join("");
 
-// Фоновый узор карточки
-const PATTERNS = {
-  dots: c => dot(10, 10, 2.5, c) + dot(30, 30, 2.5, c),
-  snow: c => flake(20, 20, .45, c),
-  stripes: c => line("M-5 25 25-5M15 45 45 15", c, 5),
-  stars: c => star(12, 12, .55, c) + star(31, 30, .35, c),
-  zigzag: c => line("M0 14 10 4 20 14 30 4 40 14M0 34 10 24 20 34 30 24 40 34", c, 2),
-  waves: c => line("M0 10q10-10 20 0t20 0M0 30q10-10 20 0t20 0", c, 2),
-  grid: c => line("M20 0V40M0 20H40", c, 1.5),
-  cross: c => line("M10 6v8M6 10h8M30 26v8M26 30h8", c, 2)
-};
+function holidayCollection() {
+  const gold="#ffb538", blue="#2853b3", fir="#147258", pink="#ff8795", white="#fff9e9";
+  const at=(art,x=170,y=82,s=1,r=0)=>group(`translate(${x} ${y}) rotate(${r}) scale(${s})`,art);
+  const ring=(r,w,c)=>dot(0,0,r,"none",`stroke="${c}" stroke-width="${w}"`);
+  const radial=(n,art)=>repeat(n,i=>group(`rotate(${360*i/n})`,art));
+  const bow=shape("M0 0L-29-16Q-40 0-29 16ZM0 0L29-16Q40 0 29 16Z",red)+dot(0,0,9,cherry);
+  const cap=shape("M-61 18Q-20-72 37-40L72 9Q48-2 30-6L55 19Z",red)+
+    box(-66,12,126,24,white,11)+dot(73,9,15,white);
+  const firTree=tree(0,76,1.37,fir,night)+star(0,-59,1.7,gold)+
+    [[0,-23],[-14,-5],[10,6],[-23,29],[22,36],[0,50]].map(([x,y],i)=>dot(x,y,6,[red,white,gold][i%3])).join("");
+  const snowman=dot(0,31,45,white)+line("M-34 19L-67-8M34 19L67-8",night,5)+
+    dot(0,-28,32,white)+box(-24,-73,48,26,night,5)+box(-35,-54,70,8,night,4)+
+    dot(-10,-32,3,night)+dot(10,-32,3,night)+shape("M0-25L27-20 0-16Z","#ff791c")+
+    line("M-24-5Q0 4 24-5L35 24",red,11)+dot(0,24,5,night)+dot(0,46,5,night);
+  const clock=dot(0,0,74,gold)+dot(0,0,65,night)+radial(12,box(-2,-60,4,10,cream))+
+    line("M-23-34L0 0V-47",white,6)+dot(0,0,7,red);
+  const wreath=ring(53,28,pine)+radial(12,shape("M0-45Q-31-70 4-74Q11-51 0-45",fir)+dot(6,-49,6,red))+
+    at(bow,0,54)+star(0,0,1.6,gold);
+  const bell=dot(0,49,16,gold)+ring(10,5,gold)+
+    shape("M-60 46Q-39 32-39-7A39 39 0 0 1 39-7Q39 32 60 46Z",gold)+
+    box(-62,39,124,12,cream,5)+at(bow,0,-49)+star(0,5,1.7,cherry);
+  const cookie=dot(0,-41,29,"#bf6932")+line("M-55-6H55M0-14V24M-34 57L0 13L34 57","#bf6932",35)+
+    dot(-10,-46,3,cream)+dot(10,-46,3,cream)+line("M-10-35Q0-25 10-35",cream,3)+
+    dot(0,-5,6,red)+dot(0,12,6,white)+line("M-44-21V9M44-21V9M-37 34L-13 52M37 34L13 52",white,5);
+  const sock=shape("M-19-54H45V29Q45 70 6 70H-44A26 26 0 0 1-44 18H-19Z",red)+
+    box(-26,-68,78,28,white,8)+flake(13,-9,1.05,cream)+shape("M-44 18A26 26 0 0 0-44 70Z",white);
+  const present=gift(-59,-32,118,99,red,cream)+box(-65,-43,130,22,cherry,4)+
+    box(-8,-43,16,110,cream)+at(bow,0,-50,1.28)+star(32,24,1.4,gold);
+  const envelope=box(-74,-46,148,98,cream,7)+shape("M-74 51L0-8 74 51Z","#ffc58e")+
+    shape("M-74-44H74L0 13Z",white)+dot(0,9,18,red)+star(0,9,1.1,cream)+at(firTree,0,-48,.38);
+  const lamp=at(ring(17,5,night),0,-56)+shape("M-47-30H47L34 55H-34Z",gold)+
+    line("M-47-30L-34 55H34L47-30Z",night,7)+shape("M-58-30L-15-57H15L58-30Z",night)+
+    box(-48,52,96,14,night,5)+box(-12,21,24,29,white)+shape("M0-15Q-22 19 0 18Q19 19 0-15",red);
+  const ball=dot(0,14,59,red)+box(-13,-55,26,17,gold,3)+at(ring(9,3,gold),0,-64)+
+    flake(0,14,1.94,white)+dot(-32,-19,6,pink);
+  const sled=gift(-48,-26,55,45,fir,gold)+gift(9,-45,49,64,blue,white)+
+    line("M-51 33L-34 55M37 33L22 55M-74 56H55Q77 56 75 35",gold,7)+
+    shape("M-76-15Q-42-15-37 10H76Q72 40 35 40H-49Z",red)+star(0,25,1.1,cream);
+  const hat=shape("M-58 29A58 80 0 0 1 58 29Z",blue)+dot(0,-55,19,white)+
+    box(-66,24,132,36,white,8)+repeat(5,i=>shape(`M${i*22-55} 6l11-12 11 12-11 12Z`,cream));
+  const deer=line("M-25-21L-52-45V-70M-51-45L-71-52M25-21L52-45V-70M51-45L71-52","#76381f",8)+
+    shape("M-24 4Q-77-1-71-30Q-36-27-24 4M24 4Q77-1 71-30Q36-27 24 4","#b76631")+
+    dot(0,13,49,"#b76631")+dot(0,37,32,cream)+dot(-19,7,5,night)+dot(19,7,5,night)+dot(0,32,16,red);
+  const skate=shape("M-52-59H5V-7Q15 4 54 8Q72 10 69 36H-52Z",white)+
+    line("M-36 36V58M39 36V58M-64 59H53Q74 59 75 46",night,6)+
+    line("M-18-41H7M-18-24H7M-18-7H7",red,6)+box(-56,-69,66,18,blue,4);
+  const pinwheel=dot(0,0,61,white)+radial(10,shape("M0 0Q-15-33 0-61L18-58Q-5-30 0 0",red))+ring(61,3,white);
+  const snowStar=radial(6,shape("M0-77L12-48 0-19-12-48Z",white)+
+    line("M0-46V0M-18-37L0-20 18-37",blue,5))+dot(0,0,12,gold);
+  const cabin=box(-55,-12,110,78,red)+box(28,-55,16,45,cherry)+shape("M-73-9L0-62 73-9Z",cherry)+
+    line("M-73-9L0-62 73-9",white,12)+box(-14,18,28,48,night)+
+    box(-45,7,22,22,gold)+box(23,7,22,22,gold)+star(0,-25,1.1,cream)+box(-74,60,148,9,white,4);
+  const orange=dot(0,14,59,"#ff791b")+shape("M0-41Q-11-81-64-65Q-37-28 0-41M0-41Q20-83 62-58Q37-28 0-41",fir)+
+    line("M-41-3Q-35-15-24-19",cream,7)+radial(6,dot(0,34,3,"#bd3a17"));
+  const santa=dot(0,17,58,white)+dot(0,4,44,peach)+at(cap,0,-43,.9)+
+    dot(-16,0,4,night)+dot(16,0,4,night)+dot(-18,34,21,white)+dot(18,34,21,white)+dot(0,16,10,red);
 
-const FONTS = {
-  sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-  serif: 'Georgia, "Times New Roman", serif',
-  round: '"Arial Rounded MT Bold", "Trebuchet MS", Verdana, sans-serif',
-  mono: '"Courier New", Courier, monospace',
-  book: '"Palatino Linotype", Palatino, "Book Antiqua", serif'
-};
+  // Пустые позиции заполняются орнаментами без перестановки карточек в галерее.
+  const motifs=[
+    [firTree,"Лесная красавица","","Ель под снегом","Ёлочный базар"],
+    [snowman,"Снеговик","","Снежный сувенир","Во дворе"],
+    [clock,"Куранты","","Двенадцать",""],
+    [wreath,"Еловый венок","","Венок под стеклом",""],
+    [bell,"Колокольчик","Бубенцы","Золотой звон",""],
+    [cookie,"Имбирный человечек","","Пряничный шар",""],
+    [sock,"Носок для подарков","","Секрет Санты",""],
+    [present,"Алый бант","","Заветная коробка","Гора сюрпризов"],
+    [envelope,"Зимняя почта","","Пожелание","Почтовый снег"],
+    [lamp,"Фонарик","","Тёплый свет","Путь домой"],
+    [ball,"Расписной шар","Стеклянный дуэт","Снежная игрушка",""],
+    [sled,"Сани","","Сани в миниатюре","Через сугробы"],
+    [hat,"Помпон","","Зимняя шапочка",""],
+    [deer,"Северный олень","","",""],
+    [skate,"","Коньки","",""],
+    [pinwheel,"Леденец","","Карамельный шар",""],
+    [snowStar,"Кристалл","","Иней","Снежный хоровод"],
+    [cabin,"Домик в лесу","","Тихий вечер","Дачный праздник"],
+    [orange,"Мандаринка","","Цитрусовый шар","Ящик мандаринов"],
+    [santa,"Дед Мороз","","Сказка","В гостях у Мороза"]
+  ];
+  const palettes=[
+    ["#a5ddff","#102e62"],["#c9efaf","#163c31"],["#ff9b88","#4b1727"],
+    ["#232452",cream],["#ffe2a2","#592133"],["#96cffa","#17243d"],
+    ["#14524b",cream],["#abeabb","#153842"],["#ffd1dc","#65213b"],
+    ["#fdac98","#471d29"],["#c4eaff","#153966"],["#793048",cream],
+    ["#ddf3a5","#244724"],["#cec3fa","#282450"],["#ff907c","#401b29"],
+    ["#184170","#ffedba"],["#91e2e4","#15364c"],["#fff0d1","#713124"],
+    ["#addef7","#432455"],["#d0f7c8","#104638"],["#ffb09d","#492437"],
+    ["#382755","#ffdab7"],["#bed1ff","#172851"]
+  ];
+  const globe=art=>dot(170,76,71,"#88ccdf")+dot(170,76,67,"#d2eff9")+
+    at(art,170,77,.71)+line("M121 48Q128 33 143 27",white,5)+
+    box(116,135,108,20,night,6)+box(105,151,130,10,gold,4);
+  const solo=(art,i,ink)=>{
+    const sides=[
+      snow(white,19)+spark(54,50,1.3,ink)+spark(274,111,1,ink),
+      flake(49,60,1.26,ink)+flake(286,112,1,ink)+snow(white,12),
+      fireworks(48,50,34,gold)+fireworks(291,104,38,ink),
+      repeat(6,j=>star(j<3?47+j*17:293-(j-3)*17,35+j%3*44,.78,ink))
+    ];
+    return sides[i%4]+at(art,170,80,.94);
+  };
+  const patterns=[
+    ["Рябина","Брусника","Остролист","Морозные ягоды","Венок из ягод","Зимний сад"],
+    ["Северный узор","Тёплая вязка","Ёлочный ряд","Зимний свитер","Снежная тесьма","Жаккард"],
+    ["Звезда на ёлку","Звездопад","Золотые лучи","Звёздный вихрь","Полярная звезда","Калейдоскоп"],
+    ["Тихий огонёк","Пять свечей","При свечах","Зимний подсвечник","Свет праздника","Свеча в венке"],
+    ["Алмазная пыль","Снегопад","Снежное кружево","Ледяной цветок","Метелица","Первый снег"]
+  ];
+  function ornament(index,ink){
+    const family=index%5, v=Math.floor(index/5);
+    const accent=ink===cream||ink==="#ffedba"?gold:cherry;
+    const sprig=line("M0 0Q44-15 94-75",ink,4)+
+      shape("M26-13Q-4-42 5-62Q35-53 26-13M42-25Q80-31 90-5Q58 4 42-25M62-43Q42-61 57-86Q79-69 62-43",ink)+
+      [[86,-70],[110,-71],[99,-49]].map(([x,y])=>dot(x,y,13,red)+dot(x-4,y-4,3,white)).join("");
+    const petal=shape("M0-76L13-29L0-8L-13-29Z",ink)+shape("M0-76L0-8L-13-29Z",accent);
+    let drawing;
+    if(family===0){
+      const pair=sprig+group("scale(-1 1)",sprig);
+      drawing=[
+        at(sprig,88,147,1.55,-3),
+        at(pair,170,140,1.17)+at(bow,170,137,.9),
+        at(pair,170,83,.87,180)+at(pair,170,83,.87)+dot(170,83,13,red),
+        at(sprig,41,100,.94,17)+at(sprig,299,65,.94,197)+snow(white,22),
+        at(radial(6,at(sprig,0,-32,.42,27)))+star(170,82,1.7,accent),
+        at(pair,170,154,1.03)+at(sprig,147,99,.8,-17)+snow(white,15)
+      ][v];
+    }else if(family===1){
+      const band=repeat(10,j=>at(v%2?line("M-17 7L0-7 17 7",ink,5):
+        shape("M-15 0L0-10 15 0 0 10Z",ink)+dot(0,0,3,accent),17+34*j,0));
+      const symbols=[radial(8,shape("M0-34L8-17 0-3-8-17Z",ink)),flake(0,0,1.6,ink),
+        tree(0,35,.68,ink,ink),star(0,0,3,ink),radial(6,line("M0 0V-31M-9-25L0-14 9-25",ink,4)),
+        shape("M0 27L-31-6V-21H-10L0-10 10-21H31V-6Z",ink)];
+      drawing=at(band,0,16)+at(band,0,149,1,0)+repeat(5,j=>at(symbols[v],34+j*68,82,j%2?.63:1))+
+        repeat(22,j=>dot(8+j*15,38,2,ink)+dot(8+j*15,127,2,ink));
+    }else if(family===2){
+      const rays=[8,5,12,9,4,10][v];
+      const blade=v===3?shape("M0-76Q-38-33 0 0Q8-45 0-76",ink):petal;
+      drawing=at(radial(rays,blade),170,82,1,v*7)+dot(170,82,10,gold)+
+        repeat(6,j=>spark(j<3?38+j*18:302-(j-3)*18,42+j%3*41,j%2?.55:1,ink));
+      if(v===1) drawing=repeat(5,j=>at(radial(5,petal),38+j*66,85+32*Math.sin(j*1.6),j===2?.64:.37,j*22));
+      if(v===4) drawing+=at(radial(4,petal),170,82,.62,73);
+    }else if(family===3){
+      const count=[1,5,3,1,3,1][v], spacing=count===5?52:68;
+      const width=count===5?32:count===3?44:61;
+      drawing=repeat(count,j=>{
+        const offset=j-(count-1)/2, h=97-Math.abs(offset)*21-(v===4?offset*24:0);
+        const color=j%2?red:ink;
+        return at(box(-width/2,0,width,h,color,4)+
+          shape("M0-41Q-24-9 0-5Q20-9 0-41","#ff8b20")+dot(0,-15,6,white)+
+          (v%2?star(0,h*.52,1.1,gold):flake(0,h*.52,width/56,j%2?white:red)),170+offset*spacing,145-h);
+      });
+      drawing+=v===5?at(sprig,180,151,.78,15)+at(group("scale(-1 1)",sprig),160,151,.78,-15):
+        line("M45 148H295",ink,6)+spark(48,52,1,ink)+spark(292,42,.8,ink);
+    }else{
+      const branch=line("M0 0V-73M-16-61L0-43 16-61M-20-45L0-26 20-45",ink,5)+
+        (v%2?dot(0,-72,6,accent):shape("M0-81L7-70 0-60-7-70Z",accent));
+      const crystal=radial(v%3===0?8:6,branch)+ring(18+v*3,4,ink);
+      drawing=at(crystal,170,82,.94,v*9)+snow(white,18);
+      if(v%2===0) drawing+=flake(44,57,1.2,ink)+flake(296,114,1.2,ink);
+      if(v===1||v===5) drawing=repeat(5,j=>at(crystal,36+j*67,82+Math.cos(j*2)*40,.27+j%2*.27,j*20))+snow(white,24);
+      if(v===3) drawing+=at(radial(6,petal),170,82,.58,57);
+      if(v===4) drawing+=at(radial(8,dot(0,-68,5,accent)));
+    }
+    return [patterns[family][v],drawing];
+  }
+  const collection=[];
+  let nextPattern=0;
+  for(let round=0;round<4;round++){
+    motifs.forEach(([art,...names],i)=>{
+      const [bg,ink]=palettes[(i+round*7)%palettes.length];
+      let name=names[round];
+      let drawing;
+      if(!name) [name,drawing]=ornament(nextPattern++,ink);
+      else if(round===0) drawing=solo(art,i,ink);
+      else if(round===1) drawing=at(art,102,84,.83,-12)+at(art,240,85,.78,12)+spark(175,29,1,ink);
+      else if(round===2) drawing=i%2 ? globe(art)+flake(47,62,1.12,ink)+flake(291,102,.92,ink) : radialFrame(art,ink,i);
+      else if([0,7,16,17,18].includes(i)) drawing=at(art,55,107,.58)+at(art,284,107,.58)+at(art,170,81,.98)+snow(white,16);
+      else drawing=dot(243,39,32,gold)+tree(48,145,1.21,pine)+tree(287,147,.91,fir)+ground(white)+at(art,168,85,.87)+snow(white,14);
+      collection.push([name,bg,ink,drawing]);
+    });
+  }
+  function radialFrame(art,ink,i){
+    const border=i%4===0 ? radial(16,shape("M0-81L6-64H-6Z",ink)) : radial(12,star(0,-72,.76,ink));
+    return at(border)+at(art,170,82,.76)+repeat(4,j=>spark([41,74,266,299][j],j%2?113:51,.85,ink));
+  }
+  return collection;
+}
 
-// bg: два цвета градиента, ink: текст, accent: заголовок, page: фон страницы
-const THEMES = [
-  { name: "Зимний лес", bg: ["#eef6f5", "#d5e8e6"], ink: "#17393a", accent: "#17604f", page: "#1d4a4a", font: "serif", pattern: "snow",
-    art: sky("#8fc3cf") + dot(270, 38, 20, "#fff4cf") + [30, 88, 250, 312].map((x, i) => tree(x, 140, .8 + i % 2 * .25, "#3f8276")).join("") + tree(165, 150, 1.25, "#1e5b4c") + ground("#fff") + snow() },
-  { name: "Мандарины", bg: ["#fff4df", "#ffe3b8"], ink: "#4d2a0c", accent: "#a84300", page: "#a3480d", font: "round", pattern: "dots",
-    art: sky("#ffd08a") + ground("#fff1d6") + mandarin(95, 118, 28) + mandarin(215, 120, 30) + mandarin(155, 112, 36) + mandarin(275, 132, 20) + mandarin(38, 134, 18) },
-  { name: "Гирлянда", bg: ["#1f3b30", "#152a22"], ink: "#f5f1df", accent: "#ffd66b", page: "#0e1d17", font: "sans", pattern: "dots",
-    art: sky("#25483a") + lights(12, ["#ff6b5e", "#ffd15c", "#6fd3ff", "#8ee07f"]) + lights(58, ["#ffd15c", "#ff8ad0", "#8ee07f", "#ff6b5e"]) + lights(104, ["#6fd3ff", "#ff6b5e", "#ffd15c", "#c79bff"]) },
-  { name: "Северное сияние", bg: ["#10264a", "#0b1a35"], ink: "#e8f5ff", accent: "#7ff0c4", page: "#081327", font: "sans", pattern: "stars",
-    art: sky("#0b1d3d") + shape("M0 70Q80 10 160 60T340 25V80Q250 60 170 105T0 115z", "#3fe0a4", 'opacity=".5"') + shape("M0 45Q90 5 180 40T340 5V40Q250 30 170 70T0 85z", "#9a7bff", 'opacity=".45"') + snow("#fff", 20) + shape("M0 165 60 105 105 140 170 92 235 142 285 110 340 150V165z", "#dcebfa") },
-  { name: "Ретро-открытка", bg: ["#f8ecd2", "#efdcb4"], ink: "#4a2b20", accent: "#a92b22", page: "#7c2b24", font: "book", pattern: "stripes",
-    art: sky("#c83c2f") + Array.from({ length: 9 }, (_, i) => shape(`M170 165 ${i * 42 - 20}-10h21z`, "#e9a23b", 'opacity=".55"')).join("") + dot(170, 88, 58, "#f8ecd2") + dot(170, 88, 50, "#286b72") + flake(170, 88, 1.8, "#f8ecd2") },
-  { name: "Ночной город", bg: ["#262b52", "#191d3b"], ink: "#f2f0ff", accent: "#ffcf70", page: "#10132a", font: "sans", pattern: "grid",
-    art: sky("#30386f") + dot(280, 34, 17, "#ffeeb8") + snow("#fff", 18) + [[0, 75, 48], [50, 50, 42], [94, 88, 50], [146, 36, 44], [192, 70, 52], [246, 92, 42], [290, 62, 50]].map(([x, y, w], n) => box(x, y, w, 165 - y, n % 2 ? "#141832" : "#1c2145") + Array.from({ length: 12 }, (_, i) => (i + n) % 3 ? box(x + 7 + i % 3 * 13, y + 10 + Math.floor(i / 3) * 18, 7, 9, "#ffd675") : "").join("")).join("") },
-  { name: "Снеговик", bg: ["#eaf4ff", "#cfe4fb"], ink: "#17355c", accent: "#b8322a", page: "#2b5f98", font: "round", pattern: "snow",
-    art: sky("#7db6e8") + ground("#fff") + dot(170, 124, 34, "#fff") + dot(170, 74, 24, "#fff") + box(150, 32, 40, 24, "#27364f", 3) + box(142, 52, 56, 6, "#27364f", 3) + dot(162, 70, 3, "#27364f") + dot(178, 70, 3, "#27364f") + shape("M170 76 196 81 170 84z", "#f58a1f") + line("M150 94Q170 104 190 94L198 118", "#d8382e", 8) + dot(170, 120, 3, "#27364f") + dot(170, 134, 3, "#27364f") + line("M138 114 106 94M202 114 234 90", "#6b4329", 4) + snow() },
-  { name: "Гора подарков", bg: ["#fff0f3", "#ffd9e1"], ink: "#54192b", accent: "#b01c46", page: "#8c1d40", font: "round", pattern: "stripes",
-    art: sky("#f7a8b8") + box(0, 148, 340, 17, "#fff0f3") + gift(35, 92, 64, 56, "#7b4bb7", "#ffd15c") + gift(108, 62, 76, 86, "#d92f55", "#fff") + gift(194, 100, 54, 48, "#248f8d", "#ffd15c") + gift(256, 78, 50, 70, "#f2a62b", "#b01c46") },
-  { name: "Кот в коробке", bg: ["#f5eee6", "#e6d7c5"], ink: "#40291a", accent: "#8a4316", page: "#6d4527", font: "round", pattern: "cross",
-    art: sky("#a7c7bd") + shape("M130 98V48l16 16h48l16-16v50z", "#59606d") + dot(155, 80, 6, "#ffe37a") + dot(185, 80, 6, "#ffe37a") + box(153.5, 75, 3, 10, "#222") + box(183.5, 75, 3, 10, "#222") + shape("M166 88h8l-4 5z", "#f39aa5") + line("M146 91 124 88M146 95 125 98M194 91 216 88M194 95 215 98", "#fff", 1.5) + box(95, 98, 150, 58, "#c58d55") + shape("M95 98 70 114 95 122zM245 98 270 114 245 122z", "#dba96f") + star(170, 127, 1.4, "#d8382e") + tree(300, 156, .85, "#2c7a58") + tree(38, 156, .7, "#2c7a58") },
-  { name: "Пряничный домик", bg: ["#fbeadb", "#f3d2b5"], ink: "#4c2312", accent: "#9d2f22", page: "#7a3d20", font: "serif", pattern: "waves",
-    art: sky("#f3b6a4") + ground("#fff") + box(112, 80, 116, 68, "#b56a35") + shape("M96 84 170 26 244 84z", "#8d4a22") + line("M96 84q9 12 18 0t18 0 18 0 18 0 18 0 18 0 18 0 20 0", "#fff", 5) + line("M100 80 170 27 240 80", "#fff", 4) + box(156, 104, 28, 44, "#6d3518", 12) + dot(178, 128, 2.5, "#ffd15c") + box(122, 98, 24, 22, "#ffe28a", 3) + box(194, 98, 24, 22, "#ffe28a", 3) + dot(170, 60, 8, "#e2445c") + [60, 280].map(x => line(`M${x} 146V94q0-14 12-14t12 14`, "#fff", 8) + line(`M${x} 146V94q0-14 12-14t12 14`, "#e2445c", 8, 'stroke-dasharray="7 13"')).join("") },
-  { name: "Какао с зефиром", bg: ["#f6e9df", "#e7cfbf"], ink: "#3f2219", accent: "#8f2f3b", page: "#55302a", font: "serif", pattern: "dots",
-    art: sky("#b96a5a") + box(0, 142, 340, 23, "#7b4334") + line("M222 84q38-4 34 22t-38 20", "#f7f1e8", 11) + shape("M114 68H226L216 144H124z", "#f7f1e8") + `<ellipse cx="170" cy="68" rx="56" ry="13" fill="#6a3826"/>` + box(136, 54, 24, 18, "#fff", 6) + box(162, 50, 24, 19, "#ffe3e6", 6) + box(186, 57, 20, 16, "#fff", 6) + shape("M170 126 150 106q-3-14 10-14 8 0 10 8 2-8 10-8 13 0 10 14z", "#d8485a") + line("M145 40q-10-10 0-20M172 36q-10-10 0-22M199 40q-10-10 0-20", "#fff", 3, 'opacity=".6"') },
-  { name: "Варежки", bg: ["#f4f0fb", "#dfd5f1"], ink: "#35235a", accent: "#7b2c8c", page: "#4c367d", font: "round", pattern: "zigzag",
-    art: sky("#a591d6") + snow() + line("M110 40Q170-5 230 40", "#fff", 3) + [[82, 1], [258, -1]].map(([x, d]) => `<g transform="translate(${x} 34) scale(${d} 1)">${shape("M6 22H58V88Q58 116 32 116T6 88z", "#d63b61") + shape("M56 58q26-20 30-4 2 12-30 34z", "#d63b61") + box(1, 6, 62, 20, "#fff", 8) + flake(32, 66, .95, "#fff")}</g>`).join("") },
-  { name: "Символ года", bg: ["#eff7e6", "#d3e8c1"], ink: "#24401d", accent: "#9a3412", page: "#3d6632", font: "round", pattern: "waves",
-    art: sky("#a5d4e6") + ground("#fff") + shape("M112 86Q112 66 140 68H208Q226 70 224 100V116H112z", "#fff8ee") + line("M124 110V148M142 112V148M198 112V148M214 110V148", "#e8dccb", 9) + shape("M204 84 214 40Q232 28 250 44L262 62Q256 74 240 70L226 96z", "#fff8ee") + line("M222 40Q216 16 196 20M234 36Q236 12 216 8", "#a47a4c", 6) + shape("M216 48 194 54 214 60z", "#e8cdb8") + dot(240, 50, 3, "#33271c") + shape("M244 70q8 14 2 22-10-6-10-20z", "#e8dccb") + line("M112 80 98 68", "#fff8ee", 9) + line("M210 82 230 90", "#d8382e", 8) + dot(222, 96, 6, "#ffd15c") + tree(52, 148, .95, "#2c7a58") + tree(305, 148, .7, "#2c7a58") },
-  { name: "Космос", bg: ["#251a47", "#150f2d"], ink: "#f3ecff", accent: "#ff9ed2", page: "#0d0920", font: "sans", pattern: "stars",
-    art: sky("#1b1338") + snow("#fff", 34) + dot(68, 104, 30, "#e88b5a") + line("M24 116Q68 122 114 90", "#ffd9a0", 5) + `<g transform="translate(200 82) rotate(38)">${shape("M-18 34Q-22-20 0-52 22-20 18 34z", "#f5f3ff") + shape("M-18 10-36 40-16 34zM18 10 36 40 16 34z", "#e2445c") + shape("M-10-30Q-4-46 0-52 4-46 10-30z", "#e2445c") + dot(0, -8, 9, "#6fd3ff") + shape("M-11 36H11L0 68z", "#ffb13d")}</g>` + star(292, 40, 1.3, "#ffd15c") + star(130, 32, .9, "#ffd15c") },
-  { name: "Новогодний экспресс", bg: ["#eaf0ee", "#cfdcd8"], ink: "#1c3436", accent: "#a5281f", page: "#29494b", font: "book", pattern: "cross",
-    art: sky("#7fa6b5") + tree(35, 140, .8, "#38685f") + tree(305, 140, .9, "#38685f") + ground("#fff") + box(48, 84, 84, 46, "#2c7a58", 5) + box(58, 94, 18, 16, "#ffe28a", 2) + box(82, 94, 18, 16, "#ffe28a", 2) + box(106, 94, 18, 16, "#ffe28a", 2) + line("M132 120H148", "#2a2f36", 5) + box(146, 66, 46, 64, "#b7332a", 4) + box(155, 76, 26, 20, "#ffe28a", 2) + box(140, 58, 58, 10, "#2a2f36", 4) + box(190, 90, 76, 40, "#b7332a", 8) + box(236, 62, 16, 30, "#2a2f36", 2) + shape("M264 112 288 134H264z", "#2a2f36") + [66, 112, 162, 206, 244].map(x => dot(x, 134, 12, "#2a2f36") + dot(x, 134, 5, "#ffd15c")).join("") + line("M0 148H340", "#59606d", 4) + dot(242, 46, 10, "#fff") + dot(222, 32, 13, "#fff") + dot(196, 20, 16, "#fff") },
-  { name: "Великий оливье", bg: ["#f7f8e6", "#e5eac0"], ink: "#364015", accent: "#7a5200", page: "#5d6b22", font: "round", pattern: "dots",
-    art: sky("#c9d777") + box(0, 140, 340, 25, "#fff") + Array.from({ length: 34 }, (_, i) => { const x = 104 + i * 37 % 132, y = 78 - Math.sqrt(Math.max(0, 1 - ((x - 170) / 74) ** 2)) * (12 + i * 7 % 30); return i % 3 ? box(x, y, 12, 12, ["#fff3c4", "#f58a1f", "#f4a7a0"][i % 4 % 3], 2, `transform="rotate(${i * 31} ${x + 6} ${y + 6})"`) : dot(x + 5, y + 6, 6, "#5da432"); }).join("") + shape("M84 78H256Q250 142 200 144H140Q90 142 84 78z", "#4f8fc0") + line("M98 98q12 12 24 0t24 0 24 0 24 0 24 0 24 0", "#fff", 4) + line("M250 74 292 24", "#9aa4ad", 7) },
-  { name: "Пингвин на льду", bg: ["#e6f8fb", "#c1e8ef"], ink: "#0f3b48", accent: "#0d6074", page: "#176479", font: "sans", pattern: "snow",
-    art: sky("#9cdbe8") + shape("M0 120 50 82 95 120 250 122 290 72 340 118V165H0z", "#d9f5fa") + `<ellipse cx="170" cy="150" rx="120" ry="13" fill="#7cc6d8"/>` + `<ellipse cx="170" cy="100" rx="33" ry="44" fill="#22303f"/><ellipse cx="170" cy="108" rx="22" ry="33" fill="#fff"/>` + dot(170, 60, 23, "#22303f") + dot(161, 60, 7, "#fff") + dot(179, 60, 7, "#fff") + dot(162, 61, 3, "#111") + dot(178, 61, 3, "#111") + shape("M163 68H177L170 77z", "#f58a1f") + line("M140 90 116 76M200 90 224 104", "#22303f", 10) + shape("M148 48Q170 14 192 48z", "#d8382e") + dot(170, 29, 7, "#fff") + box(145, 45, 50, 8, "#fff", 4) + line("M144 146H166M176 146H198", "#f58a1f", 7) + snow("#fff", 18) },
-  { name: "Бабушкин свитер", bg: ["#8f2430", "#701a25"], ink: "#fff4e8", accent: "#ffdca0", page: "#4a1018", font: "mono", pattern: "zigzag",
-    art: sky("#a32a38") + [8, 150].map(y => line("M0 " + (y + 8) + Array.from({ length: 17 }, (_, i) => ` L${i * 20 + 10} ${y}L${i * 20 + 20} ${y + 8}`).join(""), "#fff4e8", 4)).join("") + [57, 170, 283].map(x => flake(x, 82, 1.9, "#fff4e8")).join("") + [113, 227].map(x => tree(x, 122, .78, "#f0c069", "#f0c069")).join("") + Array.from({ length: 17 }, (_, i) => dot(i * 20 + 10, 34, 3, "#f0c069") + dot(i * 20 + 10, 134, 3, "#f0c069")).join("") },
-  { name: "Диско", bg: ["#421a5e", "#2a0f40"], ink: "#fff0ff", accent: "#ffe066", page: "#1b082b", font: "sans", pattern: "grid",
-    art: sky("#35124f") + shape("M170 70 0 0V60zM170 70 340 0V70zM170 70 40 165H120zM170 70 220 165H310z", "#ff6bd0", 'opacity=".28"') + line("M170 0V28", "#ccc", 3) + dot(170, 76, 48, "#b9c4e6") + line("M122 76H218M128 54H212M128 98H212M143 36H197M143 116H197M170 28V124M170 28Q122 76 170 124M170 28Q218 76 170 124", "#6f7bb0", 2) + box(150, 56, 12, 14, "#fff") + box(180, 80, 12, 13, "#ffe066") + box(148, 100, 11, 10, "#ff9ee2") + star(60, 112, 1.5, "#ffe066") + star(285, 104, 1.8, "#7cf0ff") + star(262, 30, 1, "#fff") + star(84, 28, 1, "#fff") },
-  { name: "Восемь бит", bg: ["#14251c", "#0c1812"], ink: "#d8ffe2", accent: "#7dff9b", page: "#060d09", font: "mono", pattern: "grid",
-    art: sky("#10202e") + `<g shape-rendering="crispEdges">` + [[1, 0], [3, 1], [5, 2], [3, 3], [5, 4], [7, 5], [5, 6], [7, 7], [9, 8]].map(([w, r]) => box(170 - w * 6, 28 + r * 12, w * 12, 12, r % 2 ? "#2fae5b" : "#3fd070")).join("") + box(164, 136, 12, 14, "#8a5a33") + box(164, 16, 12, 12, "#ffe066") + [[158, 64], [182, 88], [146, 100], [170, 112], [194, 124]].map(([x, y], i) => box(x, y, 12, 12, ["#ff5d5d", "#ffe066", "#6fc8ff"][i % 3])).join("") + box(0, 150, 340, 15, "#e8f6ff") + [[40, 40], [80, 90], [270, 50], [300, 110], [240, 20], [30, 120]].map(([x, y]) => box(x, y, 8, 8, "#fff")).join("") + [52, 268].map(x => box(x, 126, 24, 24, "#d8382e") + box(x + 9, 126, 6, 24, "#ffe066")).join("") + "</g>" },
-  { name: "Ёлочные шары", bg: ["#faf4e6", "#ecdfc0"], ink: "#3b3013", accent: "#7a5a00", page: "#6b5a24", font: "book", pattern: "stars",
-    art: sky("#2d5b4c") + bauble(48, 78, 24, "#d8485a") + bauble(110, 112, 28, "#e0b04a") + bauble(172, 66, 30, "#4b8fc2") + bauble(234, 114, 26, "#d8485a") + bauble(294, 74, 25, "#e0b04a") + star(110, 112, 1.3, "#fff") + flake(172, 66, .85, "#fff") + star(294, 74, 1.2, "#fff") + line("M0 2Q170 22 340 2", "#1b3e32", 14) },
-  { name: "Морозное окно", bg: ["#f1f5fa", "#d7e2ef"], ink: "#22334b", accent: "#345b94", page: "#3a5377", font: "serif", pattern: "snow",
-    art: sky("#6c4a38") + box(50, 8, 240, 136, "#1f3e70") + dot(238, 42, 15, "#fff0bd") + tree(105, 142, .75, "#5689a6") + tree(210, 142, .9, "#5689a6") + shape("M50 144V118Q110 104 170 124T290 116V144z", "#fff") + snow("#fff", 0) + flake(82, 36, .8, "#cfe6ff") + flake(142, 60, .6, "#cfe6ff") + flake(196, 32, .6, "#cfe6ff") + line("M170 8V144M50 74H290", "#f4ece2", 7) + line("M50 8H290V144H50z", "#f4ece2", 9) + box(36, 144, 268, 13, "#f4ece2", 3) },
-  { name: "Салют", bg: ["#1b2140", "#11152b"], ink: "#fdf6e3", accent: "#ffb86b", page: "#090c1b", font: "serif", pattern: "cross",
-    art: sky("#141a38") + burst(85, 58, 42, "#ff6b7d") + burst(85, 58, 22, "#ffd15c") + burst(215, 46, 36, "#6fd3ff") + burst(215, 46, 18, "#fff") + burst(285, 92, 30, "#8ee07f") + burst(155, 100, 26, "#ffb13d") + shape("M0 165V142H40V130H70V148H120V136H150V150H210V134H236V146H290V132H340V165z", "#070a18") },
-  { name: "Новый год у моря", bg: ["#fff6e0", "#ffe2bd"], ink: "#4a2c1a", accent: "#0b6570", page: "#0f7480", font: "round", pattern: "waves",
-    art: sky("#ffc58f") + dot(246, 80, 30, "#ff7e5f") + box(0, 88, 340, 50, "#28a5ad") + line("M20 104q10-7 20 0t20 0M210 112q10-7 20 0t20 0M280 100q10-7 20 0", "#fff", 2.5) + shape("M0 140Q120 112 340 138V165H0z", "#f8dfa8") + line("M112 142Q126 92 112 48", "#8a5a33", 9) + line("M112 48Q82 26 58 50M112 48Q88 48 74 76M112 48Q142 22 168 48M112 48Q138 48 150 76M112 48Q112 26 128 12", "#23855a", 9) + [[118, 66], [121, 84], [120, 102], [117, 120]].map(([x, y], i) => dot(x, y, 5, ["#ff4d5e", "#ffe066", "#6fd3ff"][i % 3])).join("") + shape("M196 140Q218 104 240 140z", "#d8382e") + dot(218, 118, 7, "#fff") + box(190, 136, 56, 9, "#fff", 4) }
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
+const group=(transform,art)=>`<g transform="${transform}">${art}</g>`;
+const cream="#fff1cd", jade="#91f5d6", cherry="#92233a", lime="#bcff6d";
+const spark=(x,y,s,c)=>group(`translate(${x} ${y}) scale(${s})`,shape("M0-14Q1-1 11 0Q1 1 0 14Q-1 1-11 0Q-1-1 0-14",c));
+const fireworks=(x,y,r,c)=>burst(x,y,r,c)+burst(x,y,r*.55,cream)+
+  repeat(12,i=>group(`translate(${x} ${y}) rotate(${i*30+15})`,dot(0,-r*.87,2.4,c)));
+const pixelTree=repeat(10,i=>{
+  const w=[1,3,5,3,5,7,5,7,9,11][i];
+  return box(170-w*6,26+i*12,w*12,12,i%2?"#3abe75":lime);
+})+box(164,146,12,14,cream)+box(164,11,12,12,cream)+
+  [[152,50],[176,74],[140,86],[164,110],[200,122],[128,134]].map(([x,y])=>box(x,y,12,12,"#ff6963")).join("")+
+  repeat(16,i=>box((i%2?236:18)+i*23%84,12+i*41%134,6,6,cream));
+const nordic=repeat(2,i=>group(`translate(0 ${i?139:14})`,
+  repeat(10,j=>shape(`M${j*34} 0l17-12 17 12-17 12z`,cream)+dot(j*34+17,0,3,"#ad2034"))))+
+  repeat(5,i=>flake(30+i*70,77,i===2?2.1:1.1,cream));
+const aurora=dot(245,44,22,cream)+
+  shape("M0 34Q90 101 174 42T340 30V66Q260 10 178 83T0 68Z","#7065c1")+
+  shape("M0 88Q95 20 172 59T340 29V60Q268 124 172 79T0 117Z",jade)+snow(cream,16)+
+  shape("M0 164L66 98 107 126 164 86 243 148 290 95 340 141V165H0Z","#4664a0")+
+  shape("M0 165L94 119 145 154 216 107 279 154 325 126 340 150V165Z",cream);
+const grove=dot(220,45,39,"#f7bb64")+repeat(5,i=>{
+  const x=50+i*60, y=[72,38,8,61,43][i];
+  return shape(`M${x} ${y}L${x+49} 153H${x-49}Z`,i%2?"#a2b562":cream)+
+    shape(`M${x} ${y}L${x+49} 153H${x}Z`,i%2?"#273e2b":"#d1cb89");
+});
+const berries=line("M58 154Q163 116 269 12M119 125L118 66M183 87L249 92M205 72L194 23", "#ffbbca",4)+
+  shape("M118 100Q50 91 47 42Q113 46 118 100M155 107Q199 106 213 154Q157 158 155 107M234 89Q280 54 313 83Q278 115 234 89M192 60Q148 58 143 10Q187 13 192 60","#ffc5d2")+
+  [[100,48],[134,56],[116,78],[249,105],[277,127],[239,140],[221,37],[251,46],[271,22]].map(([x,y])=>dot(x,y,17,"#ff504d")+dot(x-5,y-6,3,cream)).join("");
+const house=box(103,80,134,77,"#c17343")+box(205,24,19,45,"#c17343")+
+  shape("M84 84L170 10 256 84Z","#c17343")+line("M84 84L170 10 256 84",cream,9)+
+  line("M101 82q10 16 20 0t20 0 20 0 20 0 20 0 20 0 20 0",cream,5)+
+  dot(170,55,13,cream)+dot(170,55,8,"#793c2b")+box(154,107,32,60,cream,16)+
+  [115,198].map(x=>box(x,103,25,25,cream,3)+line(`M${x+12} 103v25M${x} 115h25`,"#c17343",3)).join("")+
+  spark(54,65,1.2,cream)+spark(277,109,.9,cream)+line("M28 158H312",cream,7);
+const slice=(x,y,a)=>group(`translate(${x} ${y}) rotate(${a})`,shape("M-72 0A72 72 0 0 0 72 0Z",cream)+
+  repeat(6,i=>group(`rotate(${i*30})`,shape("M7 2L64 2Q65 17 57 30Z","#ff8037"))));
+const citrus=slice(110,70,24)+slice(236,82,-34)+shape("M169 78Q107 67 135 5Q184 18 169 78M169 78Q175 18 246 17Q233 72 169 78","#453d29");
+const town=dot(252,40,32,cream)+snow("#fff",17)+repeat(6,i=>{
+  const x=i*58-3,y=[86,56,91,36,78,62][i],c=i%2?cherry:"#496c89";
+  return box(x,y,56,165-y,c)+shape(`M${x-3} ${y}l31-27 31 27Z`,c)+
+    line(`M${x} ${y}l28-25 28 25`,cream,5)+repeat(6,j=>box(x+12+j%2*22,y+10+Math.floor(j/2)*26,10,14,cream));
+})+ground("#fff");
+
+const night="#17243d", red="#e63830", peach="#ffd19e", pine="#104c43";
+const bird=line("M20 154L320 121M68 149L30 119M252 128L294 93",night,5)+
+  shape("M146 74L33 121L128 118Z",night)+dot(172,81,57,red)+
+  shape("M92 97Q109 35 182 44Q166 106 92 97",night)+
+  line("M112 81L149 70",cream,6)+dot(207,47,32,night)+dot(218,40,4,cream)+
+  shape("M236 44L254 52L235 58Z",night)+dot(289,109,10,red)+dot(311,97,10,red)+snow("#fff",10);
+const glass=[cream,"#ff7751","#f8bb48",cream,"#ff7751"].map((c,i)=>{
+  const x=34+i*68,y=[64,112,77,103,56][i];
+  return bauble(x,y,30,c,cream)+(i%2?flake(x,y,.95,pine):star(x,y,1.8,pine));
+}).join("");
+const peaks=dot(236,52,46,"#ff8642")+
+  shape("M0 145L72 51L120 94L180 8L245 99L280 64L340 128V165H0Z","#504391")+
+  shape("M136 71L180 8L226 73L192 49L175 67L163 48Z",cream)+
+  shape("M0 113L113 146L250 96L340 120V165H0Z","#241e50")+
+  line("M0 42L340 97","#241e50",2)+line("M74 54V74","#241e50",4)+
+  box(49,71,50,34,red,9)+box(55,76,38,14,cream,3);
+const mitts=line("M90 53Q170-38 250 53",cream,4)+[1,-1].map(d=>
+  group(`translate(${170-77*d} 88) scale(${d} 1) rotate(-15)`,
+    shape("M-34-41H34V-6Q52-31 62-13Q69-3 35 30Q30 63 0 63Q-34 63-34 29Z",cherry)+
+    box(-39,-53,78,23,cream,6)+flake(0,9,1.22,cream))).join("");
+const cup=line("M226 78Q293 69 266 114Q257 128 223 126",peach,12)+
+  shape("M101 63H239Q239 148 200 148H140Q101 148 101 63",peach)+
+  box(75,147,190,9,cream,5)+box(109,60,122,11,"#492337",6)+
+  repeat(3,i=>line(`M${142+28*i} 45q12-11 0-20t0-20`,cream,4))+
+  shape("M170 127Q128 98 151 89Q161 85 170 96Q179 85 189 89Q212 98 170 127",cherry);
+const paperStar=repeat(8,i=>group(`rotate(${i*45} 170 82)`,
+  shape("M170 1L195 72L170 82L145 72Z","#ffb749")+shape("M170 1L195 72L170 82Z",cream)))+
+  spark(55,44,1.5,cream)+spark(277,114,1.3,cream)+spark(89,137,.6,cream);
+const parcels=gift(17,84,90,67,peach,night)+gift(116,39,106,112,red,cream)+
+  gift(231,68,88,83,night,peach)+spark(61,31,1,cream)+spark(304,22,.75,cream);
+const record=dot(166,83,80,"#211734")+repeat(5,i=>
+  dot(166,83,41+i*8,"none",'stroke="#554471" stroke-width="1.5"'))+
+  dot(166,83,34,"#ff6448")+dot(166,83,7,cream)+
+  line("M287 32L269 99L222 124",cream,7)+dot(287,32,14,"#211734")+
+  spark(51,98,1.6,cream)+spark(75,36,.8,cream);
+const candy=[-1,1].map(d=>group(`translate(${170+d*12} 85) scale(${d} 1) rotate(32)`,
+  line("M0 78V-39a27 27 0 0 1 54 0",cream,22)+
+  line("M0 78V-39a27 27 0 0 1 54 0",red,22,'stroke-dasharray="12 14" style="stroke-linecap:butt"'))).join("")+
+  spark(62,100,1.4,cream)+spark(275,42,.9,cream);
+const candles=repeat(3,i=>{
+  const x=100+i*70,y=[82,46,98][i];
+  return group(`translate(${x} ${y})`,shape("M0-42Q-27-8 0-5Q21-8 0-42","#ffad36")+
+    box(-24,0,48,151-y,[cream,"#ff7959",peach][i],4)+star(0,25,1.1,pine));
+})+spark(45,56,1.2,cream)+spark(286,72,1.4,cream);
+const [festiveTree,frost,midnight,garland,...extra]=holidayCollection();
+const designs=[
+  ["Полночь","#211c49","#fff8e6",fireworks(160,82,73,"#ffcb70")+fireworks(52,43,34,"#ffb3da")+fireworks(278,108,42,"#ffb3da")],
+  ["Пиксели","#16232e",lime,pixelTree],
+  ["Полярная ночь","#0b1d3d",jade,aurora],
+  ["Сканди","#ad2034",cream,nordic],
+  ["Матча","#48572e",cream,grove],
+  ["Клюква","#670e2c","#ffc5d2",berries],
+  ["Кобальт","#183dd2","#fff9e9",flake(170,83,3.85,"#fff9e9")+spark(55,44,1.4,cream)+spark(285,119,1.4,cream)+spark(264,26,.7,cream)+spark(77,142,.7,cream)],
+  ["Корица","#43241e",cream,house],
+  ["Мандариновый закат","#9b341f","#ffe1bd",citrus],
+  ["Зимнее утро","#c3dcec","#801a34",town],
+  ["Снегирь","#ffd8cd",night,bird],
+  ["Ёлочные шары",pine,cream,glass],
+  ["Альпы","#dbd3fc","#241e50",peaks],
+  ["Варежки","#b7ded1","#742037",mitts],
+  ["Какао","#53203f",peach,cup],
+  ["Бумажная звезда","#30315e",cream,paperStar],
+  festiveTree,
+  ["Подарки","#663363",cream,parcels],
+  ["Новогодний винил","#bcabf7","#211734",record],
+  frost,
+  ["Мятная карамель","#12615c",cream,candy],
+  midnight,
+  ["Огоньки","#24412f",peach,candles],
+  garland,
+  // Чередуем одиночные мотивы, пары, миниатюры и сцены.
+  ...extra.map((_,i)=>extra[(i*17)%extra.length])
 ];
-
-if (typeof module !== "undefined") module.exports = { THEMES, PATTERNS, FONTS };
