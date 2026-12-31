@@ -60,13 +60,21 @@ h1 {
   justify-content: center;
   padding: 5cqw 0 7cqw;
 }
-.face[aria-hidden="true"] { visibility: hidden; }
-#foil canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: color-mix(in srgb, var(--ink) 22%, var(--bg));
+.face {
+  z-index: 1;
+  pointer-events: none;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--ink) 14%, var(--bg));
+  -webkit-clip-path: url(#scratched);
+  clip-path: url(#scratched);
+}
+.card::after { z-index: 2; }
+.revealed .face {
+  -webkit-clip-path: none;
+  clip-path: none;
+  background: var(--bg);
+  pointer-events: auto;
+  transition: background-color .4s;
 }
 #foil {
   justify-content: space-between;
@@ -127,6 +135,7 @@ button:focus-visible { outline: 3px solid #2853b3; outline-offset: 3px; }
 button:active { transform: scale(.97); }
 
 #confetti {
+  z-index: 3;
   position: fixed;
   inset: 0;
   width: 100%;
