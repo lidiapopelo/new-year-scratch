@@ -86,6 +86,7 @@
     $("open").hidden = true;
     $("hint").hidden = true;
     if (!calm.matches) startConfetti();
+    window.ym?.(116582515, "reachGoal", "card_open", { theme: last.theme[0] });
   }
 
   function at(event) {
